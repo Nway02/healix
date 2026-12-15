@@ -23,7 +23,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-30 border-b bg-card/95 pt-[env(safe-area-inset-top)] backdrop-blur-lg">
         <div className="flex h-14 items-center justify-between px-5">
           <Link href="/" className="flex min-h-11 items-center gap-2.5">
-            <img src="/icons/logo.svg" alt="" className="h-7 w-auto" />
+            <img src="/icons/healix.svg" alt="" className="h-7 w-auto" />
             <span className="font-display text-xl font-bold tracking-tight">Healix</span>
           </Link>
           <button type="button" onClick={() => setHelp(true)} className="flex min-h-10 items-center gap-1.5 rounded-full bg-destructive/10 px-4 text-sm font-bold text-destructive">
