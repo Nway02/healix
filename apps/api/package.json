@@ -9,12 +9,14 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@huggingface/tokenizers": "0.2.0",
     "@workspace/api-zod": "workspace:*",
     "@workspace/db": "workspace:*",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "drizzle-orm": "^0.44.5",
     "express": "^5.1.0",
+    "onnxruntime-web": "1.31.0-dev.20260914-8d85527a0",
     "openai": "^5.20.0",
     "openid-client": "^6.7.1",
     "pino": "^9.9.0",

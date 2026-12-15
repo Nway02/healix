@@ -1,0 +1,58 @@
+@import "tailwindcss";
+@import "@fontsource-variable/dm-sans";
+@import "@fontsource-variable/outfit";
+@import "leaflet/dist/leaflet.css";
+
+/* Same design tokens as the Healix website (apps/web/src/index.css) */
+@theme inline {
+  --font-sans: "DM Sans Variable", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --font-display: "Outfit Variable", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --color-background: hsl(216 20% 98%);
+  --color-foreground: hsl(222 47% 11%);
+  --color-card: hsl(0 0% 100%);
+  --color-primary: hsl(216 100% 35%);
+  --color-primary-foreground: hsl(210 40% 98%);
+  --color-secondary: hsl(216 20% 92%);
+  --color-muted: hsl(210 40% 96%);
+  --color-muted-foreground: hsl(215 19% 40%);
+  --color-accent: hsl(185 96% 28%);
+  --color-destructive: hsl(0 72% 46%);
+  --color-border: hsl(214 32% 91%);
+}
+
+@layer base {
+  * { border-color: var(--color-border); }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background: hsl(216 30% 94%);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+  h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.015em; text-wrap: balance; }
+  button, a, select, summary { cursor: pointer; touch-action: manipulation; }
+  :focus-visible { outline: 3px solid hsl(216 100% 35% / 0.35); outline-offset: 2px; }
+  [lang="ko"] { word-break: keep-all; }
+}
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Keep map layers below the app's header, tab bar and sheets */
+.leaflet-container { font-family: var(--font-sans); z-index: 0; isolation: isolate; background: hsl(214 32% 91%); }
+.leaflet-control-attribution { font-size: 10px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* Select arrow with room around it */
+.select-arrow {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1.1rem;
+}

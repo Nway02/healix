@@ -144,6 +144,7 @@ healix/
 │  │  └─ src/
 │  │     ├─ pages/          one file per screen
 │  │     └─ components/     layout, shared UI, shadcn/ui components
+│  ├─ app/                  Phone app on the live site (website design, map, built-in AI)
 │  └─ mobile/               Expo app
 │     └─ app/(tabs)/        Home, AI Chat, Clinics, Translate, Community, Health
 ├─ packages/
@@ -162,3 +163,14 @@ healix/
 
 No license has been chosen for this project yet. Until a `LICENSE` file is added,
 all rights are reserved by the Healix team (ASVF 2026, Team 1).
+
+## Live phone app and built-in AI
+
+`node vercel-build.mjs` builds `apps/app`, the API and Healix's own AI for Vercel. Pushing to `main` deploys it.
+
+- **AI:** `apps/api/src/triage` uses the open model paraphrase-multilingual-MiniLM-L12-v2 (Apache 2.0) on our own server.
+  It needs no API key. It matches a message to a department or a hospital phrase; it does not write free text.
+  Department guidance and phrases should be reviewed by a clinician and a Korean speaker.
+- **Clinic map:** `apps/app/public/data/clinics.json` comes from OpenStreetMap (ODbL, © OpenStreetMap contributors),
+  made with `apps/app/scripts/make-clinics.py`.
+- **Hospital desks and helplines:** `apps/app/src/data`, with the source of each entry.

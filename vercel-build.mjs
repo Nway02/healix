@@ -1,20 +1,29 @@
-// Builds the Healix mobile app for the web and packages it for Vercel
+// Builds the Healix mobile app and packages it for Vercel
 // (Build Output API, written to .vercel/output):
-//   static/            -> the Expo mobile app exported for browsers, installable as a home-screen app
+//   static/            -> the Healix phone app (apps/app), installable as a home-screen app
 //   functions/api.func -> the Express API as one serverless function
+//   functions/ai.func  -> Healix's own AI (model file included, no API key)
 // Build:  node vercel-build.mjs
 // Deploy: vercel deploy --prebuilt --prod
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execSync } from "node:child_process";
-import { rm, mkdir, cp, writeFile, readFile } from "node:fs/promises";
+import { rm, mkdir, cp, writeFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
 import { build as esbuild } from "esbuild";
+import { getModel } from "./ai-model.mjs";
 
 globalThis.require = createRequire(import.meta.url);
+const BANNER = `import { createRequire as __cr } from 'node:module';
+import __p from 'node:path';
+import __u from 'node:url';
+globalThis.require = __cr(import.meta.url);
+globalThis.__filename = __u.fileURLToPath(import.meta.url);
+globalThis.__dirname = __p.dirname(globalThis.__filename);`;
 
 const root = path.dirname(fileURLToPath(import.meta.url));
-const mobileDir = path.join(root, "apps", "mobile");
+const appDir = path.join(root, "apps", "app");
 const apiDir = path.join(root, "apps", "api");
 const out = path.join(root, ".vercel", "output");
 const staticDir = path.join(out, "static");
@@ -23,60 +32,11 @@ const funcDir = path.join(out, "functions", "api.func");
 await rm(out, { recursive: true, force: true });
 await mkdir(funcDir, { recursive: true });
 
-// 1. Mobile app -> web export (calls /api on the same address)
-await rm(path.join(mobileDir, "dist"), { recursive: true, force: true });
-execSync("npx expo export --platform web --clear", {
-  cwd: mobileDir,
-  stdio: "inherit",
-  env: { ...process.env, NODE_ENV: "production", EXPO_PUBLIC_SAME_ORIGIN_API: "1" },
-});
-await cp(path.join(mobileDir, "dist"), staticDir, { recursive: true });
+// 1. App: the website's design rebuilt as a phone app (installable, calls /api on the same address)
+execSync("npx vite build", { cwd: appDir, stdio: "inherit", env: { ...process.env, NODE_ENV: "production" } });
+await cp(path.join(appDir, "dist"), staticDir, { recursive: true });
 
-// 2. Make it installable on phones ("Add to Home Screen" opens full screen like an app)
-const icons = path.join(staticDir, "icons");
-await mkdir(icons, { recursive: true });
-// Icons are pre-made in apps/mobile/assets/pwa (180, 192 and 512 px) so the build works on Linux too
-await cp(path.join(mobileDir, "assets", "pwa"), icons, { recursive: true });
-await writeFile(
-  path.join(staticDir, "manifest.webmanifest"),
-  JSON.stringify(
-    {
-      name: "Healix — Care Without Borders",
-      short_name: "Healix",
-      description: "Multilingual healthcare companion for foreigners in Korea",
-      start_url: "/",
-      scope: "/",
-      display: "standalone",
-      orientation: "portrait",
-      background_color: "#FFFFFF",
-      theme_color: "#FFFFFF",
-      icons: [
-        { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-        { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" },
-      ],
-    },
-    null,
-    2,
-  ),
-);
-const indexPath = path.join(staticDir, "index.html");
-let html = await readFile(indexPath, "utf8");
-html = html.replace(
-  "</head>",
-  `  <link rel="manifest" href="/manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="/icons/icon-180.png" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Healix" />
-  <meta name="theme-color" content="#FFFFFF" />
-  <meta name="description" content="Find the right doctor in Korea, speak at the hospital, and estimate your bill." />
-</head>`,
-);
-html = html.replace(/<meta name="viewport"[^>]*>/, '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />');
-await writeFile(indexPath, html);
-
-// 3. Table-creation SQL from the Drizzle schema, made idempotent (no database connection needed)
+// 2. Table-creation SQL from the Drizzle schema, made idempotent (no database connection needed)
 const schemaSql = execSync("npx drizzle-kit export --config ./drizzle.config.ts", {
   cwd: path.join(root, "packages", "db"),
   env: { ...process.env, DATABASE_URL: process.env.DATABASE_URL || "postgres://build@localhost/build" },
@@ -98,7 +58,7 @@ if (/^(ALTER TABLE|CREATE TYPE)/m.test(schemaSql)) {
   throw new Error("Schema has ALTER TABLE / CREATE TYPE statements that are not idempotent; update vercel-build.mjs");
 }
 
-// 4. API function (single ESM bundle)
+// 3. API function (single ESM bundle)
 await esbuild({
   entryPoints: [path.join(apiDir, "src", "vercel.ts")],
   platform: "node",
@@ -112,19 +72,47 @@ await esbuild({
     __SCHEMA_SQL__: JSON.stringify(schemaSql),
   },
   logLevel: "info",
-  banner: {
-    js: `import { createRequire as __cr } from 'node:module';
-import __p from 'node:path';
-import __u from 'node:url';
-globalThis.require = __cr(import.meta.url);
-globalThis.__filename = __u.fileURLToPath(import.meta.url);
-globalThis.__dirname = __p.dirname(globalThis.__filename);`,
-  },
+  banner: { js: BANNER },
 });
 await writeFile(
   path.join(funcDir, ".vc-config.json"),
   JSON.stringify(
     { runtime: "nodejs22.x", handler: "index.mjs", launcherType: "Nodejs", shouldAddHelpers: false, maxDuration: 60, regions: ["sin1"] },
+    null,
+    2,
+  ),
+);
+
+// 4. AI function: model + its runtime + the example sentences already turned into vectors
+const aiDir = path.join(out, "functions", "ai.func");
+const modelDir = path.join(aiDir, "model");
+const runtimeDir = path.join(aiDir, "node_modules", "onnxruntime-web");
+const cacheDir = path.join(root, "node_modules", ".cache", "healix-model");
+await getModel(cacheDir);
+await cp(cacheDir, modelDir, { recursive: true });
+const ortDir = path.join(path.dirname(createRequire(path.join(apiDir, "package.json")).resolve("onnxruntime-web")));
+await mkdir(path.join(runtimeDir, "dist"), { recursive: true });
+for (const f of ["ort.node.min.mjs", "ort-wasm-simd-threaded.mjs", "ort-wasm-simd-threaded.wasm"]) await cp(path.join(ortDir, f), path.join(runtimeDir, "dist", f));
+await writeFile(path.join(runtimeDir, "package.json"), JSON.stringify({ name: "onnxruntime-web", type: "module", exports: "./dist/ort.node.min.mjs" }));
+// The runtime's own dependency. Found from its location so the matching version is used
+const common = path.resolve(path.dirname(createRequire(path.join(ortDir, "x.js")).resolve("onnxruntime-common")), "../..");
+for (const f of ["package.json", "dist/esm"]) await cp(path.join(common, f), path.join(aiDir, "node_modules", "onnxruntime-common", f), { recursive: true });
+const bundleAi = (entry, outfile) =>
+  esbuild({
+    entryPoints: [path.join(apiDir, "src", entry)],
+    platform: "node", target: "node22", bundle: true, format: "esm", outfile,
+    external: ["onnxruntime-web"], banner: { js: BANNER }, logLevel: "info",
+  });
+await bundleAi("ai-vercel.ts", path.join(aiDir, "index.mjs"));
+const prepare = path.join(aiDir, "prepare.mjs");
+await bundleAi("triage/engine.ts", prepare);
+const count = await (await import(pathToFileURL(prepare).href)).writeVectors(modelDir);
+await rm(prepare);
+console.log(`AI ready: ${count} example sentences`);
+await writeFile(
+  path.join(aiDir, ".vc-config.json"),
+  JSON.stringify(
+    { runtime: "nodejs22.x", handler: "index.mjs", launcherType: "Nodejs", shouldAddHelpers: false, memory: 2048, maxDuration: 60, regions: ["sin1"] },
     null,
     2,
   ),
@@ -137,7 +125,9 @@ await writeFile(
     {
       version: 3,
       routes: [
+        { src: "^/api/ai(?:/.*)?$", dest: "/ai" },
         { src: "^/api(?:/.*)?$", dest: "/api" },
+        { src: "^/assets/.*", headers: { "cache-control": "public, max-age=31536000, immutable" }, continue: true },
         { handle: "filesystem" },
         { src: "/.*", dest: "/index.html" },
       ],
