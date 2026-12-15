@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { dateLang, t } from "@/lib/i18n";
 
 export const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 export const won = (n: number) => `₩${Math.round(n).toLocaleString("en-US")}`;
@@ -9,11 +10,11 @@ const DAY = 86_400_000;
 export function ago(iso: string) {
   const d = new Date(iso);
   const days = Math.floor((Date.now() - d.getTime()) / DAY);
-  return days < 1 ? "Today" : days === 1 ? "Yesterday" : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  return days < 1 ? t("Today") : days === 1 ? t("Yesterday") : d.toLocaleDateString(dateLang(), { month: "short", day: "numeric", year: "numeric" });
 }
 /** "2026-12-15" -> "Tue, Dec 15" without time zone shifts. */
 export const day = (ymd: string) =>
-  ymd ? new Date(`${ymd}T12:00:00`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) : "";
+  ymd ? new Date(`${ymd}T12:00:00`).toLocaleDateString(dateLang(), { weekday: "short", month: "short", day: "numeric" }) : "";
 export function today() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;

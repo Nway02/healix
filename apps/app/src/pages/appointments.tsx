@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import { CalendarDays, CalendarPlus, Phone, Trash2 } from "lucide-react";
 import { Link } from "wouter";
@@ -13,7 +14,7 @@ function addToCalendar(v: Visit) {
   const esc = (s: string) => s.replace(/([\;,])/g, "\\$1").replace(/\n/g, "\\n");
   const d = v.date.replace(/-/g, "");
   const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Healix//EN", "BEGIN:VEVENT", `UID:${v.id}@healix`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d{3}/g, "")}`,
-    v.time ? `DTSTART;TZID=Asia/Seoul:${d}T${v.time.replace(":", "")}00` : `DTSTART;VALUE=DATE:${d}`, `SUMMARY:${esc(`Doctor: ${v.clinic}`)}`, `DESCRIPTION:${esc([v.reason, v.tel].filter(Boolean).join("\n"))}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+    v.time ? `DTSTART;TZID=Asia/Seoul:${d}T${v.time.replace(":", "")}00` : `DTSTART;VALUE=DATE:${d}`, `SUMMARY:${esc(t("Doctor: {x}", { x: v.clinic }))}`, `DESCRIPTION:${esc([v.reason, v.tel].filter(Boolean).join("\n"))}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
   const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
   const a = Object.assign(document.createElement("a"), { href: url, download: "healix-visit.ics" });
   a.click();
@@ -34,7 +35,7 @@ export default function Appointments() {
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!form) return;
-    if (save([...visits, { ...form, id: Date.now() }])) { setForm(null); setError(""); } else setError("This browser won't save it. Turn off private browsing and try again.");
+    if (save([...visits, { ...form, id: Date.now() }])) { setForm(null); setError(""); } else setError(t("This browser won't save it. Turn off private browsing and try again."));
   };
   const sorted = [...visits].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
   const upcoming = sorted.filter((v) => v.date >= today());
@@ -46,46 +47,46 @@ export default function Appointments() {
       <p className="text-[15px] text-primary">{day(v.date)} {v.time}</p>
       {v.reason && <p className="mt-1 text-sm text-muted-foreground">{v.reason}</p>}
       <div className="mt-3 flex gap-2">
-        {v.tel && <a href={tel(v.tel)} className={buttonClass("soft", "min-h-11 flex-1 px-3 text-sm")}><Phone className="size-4" />Call</a>}
-        {v.date >= today() && <Button variant="outline" className="min-h-11 flex-1 px-3 text-sm" onClick={() => addToCalendar(v)}><CalendarPlus className="size-4" />Calendar</Button>}
-        <Button variant="outline" aria-label={`Delete visit to ${v.clinic}`} className="min-h-11 w-11 px-0 text-destructive" onClick={() => confirm(`Delete your visit to ${v.clinic}?`) && save(visits.filter((x) => x.id !== v.id))}><Trash2 className="size-4" /></Button>
+        {v.tel && <a href={tel(v.tel)} className={buttonClass("soft", "min-h-11 flex-1 px-3 text-sm")}><Phone className="size-4" />{t("Call")}</a>}
+        {v.date >= today() && <Button variant="outline" className="min-h-11 flex-1 px-3 text-sm" onClick={() => addToCalendar(v)}><CalendarPlus className="size-4" />{t("Calendar")}</Button>}
+        <Button variant="outline" aria-label={t("Delete visit to {x}", { x: v.clinic })} className="min-h-11 w-11 px-0 text-destructive" onClick={() => confirm(t("Delete your visit to {x}?", { x: v.clinic })) && save(visits.filter((x) => x.id !== v.id))}><Trash2 className="size-4" /></Button>
       </div>
     </Card>
   );
 
   return (
     <div className="space-y-6 p-5">
-      <PageTitle back title="Visits and interpreters" text="Plan a hospital visit and get language help for the day." />
+      <PageTitle back title={t("Visits and interpreters")} text={t("Plan a hospital visit and get language help for the day.")} />
 
       <section>
-        <h2 className="mb-1 text-xl font-bold">Talk to an interpreter</h2>
-        <p className="mb-3 text-[15px] leading-relaxed text-muted-foreground">These public lines can interpret by phone while you are at the hospital. Pass your phone to the staff or use speaker.</p>
+        <h2 className="mb-1 text-xl font-bold">{t("Talk to an interpreter")}</h2>
+        <p className="mb-3 text-[15px] leading-relaxed text-muted-foreground">{t("These public lines can interpret by phone while you are at the hospital. Pass your phone to the staff or use speaker.")}</p>
         <PhoneList lines={INTERPRETER_LINES} />
       </section>
 
       <section>
-        <h2 className="mb-3 text-xl font-bold">My visits</h2>
+        <h2 className="mb-3 text-xl font-bold">{t("My visits")}</h2>
         {upcoming.length ? <div className="space-y-3">{upcoming.map((v) => <Item key={v.id} v={v} />)}</div> : (
-          <Card className="p-6 text-center"><CalendarDays className="mx-auto mb-3 size-9 text-primary/50" /><p className="font-semibold">No upcoming visits</p><p className="mt-1 text-sm leading-relaxed text-muted-foreground">Call the hospital to book, then save the date here.</p><Link href="/clinics" className={buttonClass("soft", "mt-4")}>Find a clinic</Link></Card>
+          <Card className="p-6 text-center"><CalendarDays className="mx-auto mb-3 size-9 text-primary/50" /><p className="font-semibold">{t("No upcoming visits")}</p><p className="mt-1 text-sm leading-relaxed text-muted-foreground">{t("Call the hospital to book, then save the date here.")}</p><Link href="/clinics" className={buttonClass("soft", "mt-4")}>{t("Find a clinic")}</Link></Card>
         )}
-        <Button className="mt-3 w-full" onClick={() => setForm(blank())}>Add a visit</Button>
+        <Button className="mt-3 w-full" onClick={() => setForm(blank())}>{t("Add a visit")}</Button>
       </section>
-      {past.length > 0 && <section><h2 className="mb-3 text-xl font-bold">Past visits</h2><div className="space-y-3">{past.map((v) => <Item key={v.id} v={v} />)}</div></section>}
-      <p className="text-xs text-muted-foreground">Visits are saved only on this device.</p>
+      {past.length > 0 && <section><h2 className="mb-3 text-xl font-bold">{t("Past visits")}</h2><div className="space-y-3">{past.map((v) => <Item key={v.id} v={v} />)}</div></section>}
+      <p className="text-xs text-muted-foreground">{t("Visits are saved only on this device.")}</p>
 
-      <Sheet open={!!form} onClose={() => setForm(null)} title="Add a visit">
+      <Sheet open={!!form} onClose={() => setForm(null)} title={t("Add a visit")}>
         {form && (
           <form onSubmit={submit} className="space-y-4">
-            <p className="rounded-xl bg-primary/5 p-3.5 text-sm leading-relaxed">This is your own reminder. It doesn't book with the hospital, so call them first.</p>
-            {form.tel && <a href={tel(form.tel)} className={buttonClass("soft", "w-full")}><Phone className="size-4" />Call {form.tel} to book</a>}
-            <Field label="Hospital or clinic"><Input required value={form.clinic} onChange={set("clinic")} /></Field>
+            <p className="rounded-xl bg-primary/5 p-3.5 text-sm leading-relaxed">{t("This is your own reminder. It doesn't book with the hospital, so call them first.")}</p>
+            {form.tel && <a href={tel(form.tel)} className={buttonClass("soft", "w-full")}><Phone className="size-4" />{t("Call {x} to book", { x: form.tel })}</a>}
+            <Field label={t("Hospital or clinic")}><Input required value={form.clinic} onChange={set("clinic")} /></Field>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Date"><Input type="date" required value={form.date} onChange={set("date")} className="px-3" /></Field>
-              <Field label="Time"><Input type="time" value={form.time} onChange={set("time")} className="px-3" /></Field>
+              <Field label={t("Date")}><Input type="date" required value={form.date} onChange={set("date")} className="px-3" /></Field>
+              <Field label={t("Time")}><Input type="time" value={form.time} onChange={set("time")} className="px-3" /></Field>
             </div>
-            <Field label="Reason (optional)"><Textarea value={form.reason} onChange={set("reason")} /></Field>
+            <Field label={t("Reason (optional)")}><Textarea value={form.reason} onChange={set("reason")} /></Field>
             {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-            <Button type="submit" className="w-full">Save visit</Button>
+            <Button type="submit" className="w-full">{t("Save visit")}</Button>
           </form>
         )}
       </Sheet>

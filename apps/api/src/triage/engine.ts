@@ -10,13 +10,20 @@ import { TOPICS } from "./data";
 import { createMatcher, decide, type Example } from "./match";
 import { PHRASES } from "./phrases";
 import { ALSO, staffMaySay } from "./phrase-examples";
+import ja from "../../../app/src/i18n/ja.json";
+import my from "../../../app/src/i18n/my.json";
+import th from "../../../app/src/i18n/th.json";
+import vi from "../../../app/src/i18n/vi.json";
+import zh from "../../../app/src/i18n/zh.json";
 
 const SIZE = 384;
 const topicExamples: Example[] = Object.entries(TOPICS).flatMap(([topic, groups]) =>
   groups.flatMap((g) => g.split("|")).map((text) => ({ topic, text })),
 );
+/** The app's own translations of a phrase, so what a patient reads in the app is always understood. */
+const translated = (en: string) => [ja, my, th, vi, zh].flatMap((d) => (d as Record<string, string>)[en] ?? []);
 const phraseExamples = (side: "you" | "staff"): Example[] =>
-  PHRASES.filter((g) => g.side === side).flatMap((g) => g.items.flatMap((p) => [p.en, p.ko, ...(ALSO[p.en]?.split("|") ?? [])].map((text) => ({ topic: p.en, text }))));
+  PHRASES.filter((g) => g.side === side).flatMap((g) => g.items.flatMap((p) => [p.en, p.ko, ...(ALSO[p.en]?.split("|") ?? []), ...(side === "you" ? translated(p.en) : [])].map((text) => ({ topic: p.en, text }))));
 const youExamples = phraseExamples("you");
 const staffExamples = phraseExamples("staff");
 const all = [...topicExamples, ...youExamples, ...staffExamples];

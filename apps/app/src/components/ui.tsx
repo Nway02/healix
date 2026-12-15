@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { forwardRef, useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -65,7 +66,7 @@ export function PageTitle({ title, text, back }: { title: string; text?: string;
     <div>
       {back && (
         <button type="button" onClick={() => (history.length > 1 ? history.back() : go("/"))} className="-ml-2 mb-1 flex min-h-11 items-center gap-1.5 px-2 text-sm font-semibold text-primary">
-          <ArrowLeft className="size-4" /> Back
+          <ArrowLeft className="size-4" /> {t("Back")}
         </button>
       )}
       <h1 className="text-[28px] font-bold leading-tight">{title}</h1>
@@ -75,7 +76,7 @@ export function PageTitle({ title, text, back }: { title: string; text?: string;
 }
 
 export const Listen = ({ text, label, className }: { text: string; label: string; className?: string }) => (
-  <button type="button" aria-label={`Play in Korean: ${label}`} onClick={(e) => { e.stopPropagation(); speak(text); }}
+  <button type="button" aria-label={`${t("Play in Korean")}: ${label}`} onClick={(e) => { e.stopPropagation(); speak(text); }}
     className={cn("flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/8 text-primary active:scale-95", className)}>
     <Volume2 className="size-5" />
   </button>
@@ -109,7 +110,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
             className="relative flex max-h-[90dvh] w-full max-w-[480px] flex-col rounded-t-3xl bg-card shadow-2xl outline-none">
             <div className="flex items-center justify-between gap-3 border-b px-5 py-3">
               <h2 className="text-lg font-bold">{title}</h2>
-              <button type="button" onClick={onClose} aria-label="Close" className="-mr-2 flex size-11 items-center justify-center rounded-full text-muted-foreground"><X className="size-5" /></button>
+              <button type="button" onClick={onClose} aria-label={t("Close")} className="-mr-2 flex size-11 items-center justify-center rounded-full text-muted-foreground"><X className="size-5" /></button>
             </div>
             <div className="overflow-y-auto overscroll-contain px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-5">{children}</div>
           </motion.div>
@@ -127,8 +128,8 @@ export function PhoneList({ lines }: { lines: { tel: string; name: string; about
         <a key={l.tel} href={tel(l.tel)} className="flex min-h-16 items-center gap-3 px-4 py-3 active:bg-muted">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/8 text-primary"><Phone className="size-5" /></span>
           <span className="min-w-0 flex-1">
-            <span className="block text-[15px] font-semibold">{l.name}</span>
-            <span className="block text-sm leading-snug text-muted-foreground">{l.about}</span>
+            <span className="block text-[15px] font-semibold">{t(l.name)}</span>
+            <span className="block text-sm leading-snug text-muted-foreground">{t(l.about)}</span>
           </span>
           <span className="shrink-0 whitespace-nowrap font-display text-[15px] font-bold text-primary">{l.tel}</span>
         </a>

@@ -1,3 +1,5 @@
+import { t } from "@/lib/i18n";
+
 export type Triage = { emergency: string | null; topics: string[]; sure: boolean };
 
 async function post<T>(path: string, body: unknown): Promise<T> {
@@ -10,11 +12,6 @@ export const findPhrases = (text: string, side: "you" | "staff") =>
   post<{ matches: { en: string; close: boolean }[] }>("phrases", { text, side }).then((r) => r.matches);
 /** Starts loading the model while the user is still typing. */
 export const warmUp = () => void fetch("/api/ai/ready").catch(() => {});
-
-export const LANGS = [
-  ["en-US", "English"], ["ko-KR", "한국어"], ["zh-CN", "中文"], ["ja-JP", "日本語"], ["vi-VN", "Tiếng Việt"], ["th-TH", "ไทย"],
-  ["my-MM", "မြန်မာ"], ["mn-MN", "Монгол"], ["ru-RU", "Русский"], ["es-ES", "Español"], ["fr-FR", "Français"],
-] as const;
 
 const SR = () => (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
 export const canListen = () => Boolean(SR());
@@ -30,7 +27,7 @@ export function listen(lang: string, on: { text: (t: string) => void; end: (fina
     on.text(final + live);
   };
   rec.onerror = (e: any) =>
-    on.error(e.error === "not-allowed" ? "Allow the microphone in your browser settings, or type instead." : e.error === "no-speech" ? "I didn't hear anything. Try again." : "The microphone didn't work. Type instead.");
+    on.error(t(e.error === "not-allowed" ? "Allow the microphone in your browser settings, or type instead." : e.error === "no-speech" ? "I didn't hear anything. Try again." : "The microphone didn't work. Type instead."));
   rec.onend = () => on.end(final.trim());
   rec.start();
   return () => rec.stop();

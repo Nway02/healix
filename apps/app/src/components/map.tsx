@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import L from "leaflet";
+import { t } from "@/lib/i18n";
 
 export type Pin = { key: string; lat: number; lon: number; name: string; star?: boolean };
 export type View = { lat: number; lon: number; zoom: number };
@@ -53,5 +54,5 @@ export default function ClinicMap({ pins, view, me, selected, onMove, onSelect }
     L.circleMarker([me.lat, me.lon], { radius: 7, color: "#fff", weight: 3, fillColor: "#2563eb", fillOpacity: 1, interactive: false }).addTo(meLayer.current);
   }, [me]);
 
-  return <div ref={box} role="region" aria-label="Map of clinics" className="size-full" />;
+  return <div ref={box} role="region" aria-label={t("Map of clinics")} className="size-full" />;
 }

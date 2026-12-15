@@ -37,6 +37,21 @@
   [lang="ko"] { word-break: keep-all; }
 }
 
+/* One font per script, so a word never mixes two fonts. Outfit and DM Sans lack some Vietnamese letters. */
+html:lang(ja) :is(body, h1, h2, h3, .font-display) { font-family: "DM Sans Variable", "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", sans-serif; }
+html:lang(zh) :is(body, h1, h2, h3, .font-display) { font-family: "DM Sans Variable", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", sans-serif; }
+html:lang(vi) :is(body, h1, h2, h3, .font-display) { font-family: system-ui, "Roboto", "Noto Sans", sans-serif; }
+
+/* Thai and Burmese stack marks above and below letters, so lines need more room */
+html:is(:lang(my), :lang(th)) {
+  --leading-tight: 1.5;
+  --leading-snug: 1.6;
+  --leading-relaxed: 1.8;
+  --text-xs--line-height: 1.6;
+  --text-sm--line-height: 1.6;
+}
+html:is(:lang(my), :lang(th)) :is(h1, h2, h3) { line-height: 1.45; letter-spacing: 0; }
+
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
