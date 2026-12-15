@@ -5,7 +5,7 @@
   "description": "Healix — multilingual healthcare companion for foreigners in Korea",
   "packageManager": "pnpm@10.15.0",
   "engines": {
-    "node": ">=20.19"
+    "node": ">=20.19 <25"
   },
   "scripts": {
     "dev": "pnpm --parallel --filter @workspace/api --filter @workspace/web dev",

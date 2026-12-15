@@ -1,7 +1,7 @@
 import { Router, type IRouter } from "express";
 import { db } from "@workspace/db";
 import { interpreterBookingsTable } from "@workspace/db/schema";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 
 const router: IRouter = Router();
 
@@ -145,11 +145,14 @@ router.get("/interpreter/bookings", async (req, res) => {
 /* PATCH /api/interpreter/bookings/:id/cancel */
 router.patch("/interpreter/bookings/:id/cancel", async (req, res) => {
   const id = Number(req.params.id);
+  // Bookings hold names, emails and phone numbers: only their owner may change or read them
+  const userId = req.isAuthenticated() && req.user ? (req.user as any).id : null;
+  if (!userId) { res.status(401).json({ error: "Unauthorized" }); return; }
   try {
     const [updated] = await db
       .update(interpreterBookingsTable)
       .set({ status: "cancelled" })
-      .where(eq(interpreterBookingsTable.id, id))
+      .where(and(eq(interpreterBookingsTable.id, id), eq(interpreterBookingsTable.userId, userId)))
       .returning();
     if (!updated) { res.status(404).json({ error: "Booking not found" }); return; }
     res.json(updated);
@@ -162,12 +165,15 @@ router.patch("/interpreter/bookings/:id/cancel", async (req, res) => {
 /* PATCH /api/interpreter/bookings/:id */
 router.patch("/interpreter/bookings/:id", async (req, res) => {
   const id = Number(req.params.id);
+  // Bookings hold names, emails and phone numbers: only their owner may change or read them
+  const userId = req.isAuthenticated() && req.user ? (req.user as any).id : null;
+  if (!userId) { res.status(401).json({ error: "Unauthorized" }); return; }
   const { language, appointmentDate, appointmentTime, appointmentType, hospital, notes } = req.body;
   try {
     const [updated] = await db
       .update(interpreterBookingsTable)
       .set({ language, appointmentDate, appointmentTime, appointmentType, hospital, notes })
-      .where(eq(interpreterBookingsTable.id, id))
+      .where(and(eq(interpreterBookingsTable.id, id), eq(interpreterBookingsTable.userId, userId)))
       .returning();
     if (!updated) { res.status(404).json({ error: "Booking not found" }); return; }
     res.json(updated);
@@ -180,6 +186,9 @@ router.patch("/interpreter/bookings/:id", async (req, res) => {
 /* PATCH /api/interpreter/bookings/:id/confirm */
 router.patch("/interpreter/bookings/:id/confirm", async (req, res) => {
   const id = Number(req.params.id);
+  // Bookings hold names, emails and phone numbers: only their owner may change or read them
+  const userId = req.isAuthenticated() && req.user ? (req.user as any).id : null;
+  if (!userId) { res.status(401).json({ error: "Unauthorized" }); return; }
   const SAMPLE_INTERPRETERS = [
     { interpreterName: "Kim Ji-young", interpreterPhone: "+82-10-1234-5678" },
     { interpreterName: "Park Soo-bin", interpreterPhone: "+82-10-9876-5432" },
@@ -192,7 +201,7 @@ router.patch("/interpreter/bookings/:id/confirm", async (req, res) => {
     const [updated] = await db
       .update(interpreterBookingsTable)
       .set({ status: "confirmed", confirmedAt: new Date(), ...assigned })
-      .where(eq(interpreterBookingsTable.id, id))
+      .where(and(eq(interpreterBookingsTable.id, id), eq(interpreterBookingsTable.userId, userId)))
       .returning();
     if (!updated) { res.status(404).json({ error: "Booking not found" }); return; }
     res.json(updated);

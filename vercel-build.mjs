@@ -124,7 +124,7 @@ globalThis.__dirname = __p.dirname(globalThis.__filename);`,
 await writeFile(
   path.join(funcDir, ".vc-config.json"),
   JSON.stringify(
-    { runtime: "nodejs22.x", handler: "index.mjs", launcherType: "Nodejs", shouldAddHelpers: false, maxDuration: 60 },
+    { runtime: "nodejs22.x", handler: "index.mjs", launcherType: "Nodejs", shouldAddHelpers: false, maxDuration: 60, regions: ["sin1"] },
     null,
     2,
   ),
