@@ -1,44 +1,62 @@
 # Healix — Care Without Borders
 
-## Introduction
+Healix helps foreigners in Korea get medical care. Describe what is wrong in your own language, and it tells you which
+department to visit, what to say in Korean, where to go and about how much it will cost.
 
-**Healix** is a multilingual healthcare companion for foreigners living in Korea.
-Language barriers, an unfamiliar insurance system and not knowing where to go make
-seeing a doctor in a new country stressful. Healix brings everything a foreign
-patient needs into one place: AI symptom guidance, medical translation,
-English-friendly clinic search and booking, insurance cost estimates and a
-community of people in the same situation.
+**Live app: https://healix-six-tawny.vercel.app** (made for phones; you can add it to your home screen)
 
-Built by Team 1 for **ASVF 2026**. The project includes a web app, an iOS/Android
-app and a shared API server.
+| Home | AI symptom chat | Clinic map | Insurance costs |
+|---|---|---|---|
+| ![Home](docs/screenshots/home.jpg) | ![AI chat](docs/screenshots/ai-chat.jpg) | ![Clinics](docs/screenshots/clinics.jpg) | ![Insurance](docs/screenshots/insurance.jpg) |
 
-**Live demo:** _coming soon_
+A team project by Team 1 for **ASVF 2026**.
 
-## Features
+## What the live app does
 
-- **AI health chatbot**: describe symptoms in your own language and get guidance on what kind of care you may need and which department to visit.
-- **Medical translation**: translate medical text between languages, or take a photo of a prescription or medical document and have it translated.
-- **Clinic search and AI recommendation**: find clinics by department and spoken language, get AI-recommended clinics for your symptoms, and book an appointment with available time slots shown.
-- **Medical interpreter booking**: browse interpreters and book, edit or cancel an interpreter session.
-- **Insurance guide and cost calculator**: learn how Korea's National Health Insurance (NHIS) works and estimate your out-of-pocket cost by insurance type and type of medical facility.
-- **Personal health record**: store allergies, medications and conditions, and keep a log of past clinic visits.
-- **Community**: ask questions, share experiences and comment on posts from other foreign residents.
-- **Google sign-in**: sign in with a Google account. Sessions are stored in the database.
+- **AI symptom chat**: understands symptoms typed in many languages, suggests a department, shows its Korean sign and warns when to call 119.
+- **Live interpreter**: matches what you say to a hospital phrase, then shows it or plays it in Korean. It also works for what staff say back.
+- **Clinic map**: about 17,700 places across Korea from OpenStreetMap, plus 33 hospitals that receive foreign patients, with phone numbers and sources.
+- **Insurance guide and calculator**: explains national health insurance (NHIS) and estimates what you pay.
+- **Health card**: allergies, medicines and emergency contact, shown to a doctor in Korean. It is stored only on the phone.
+- **Visits, community posts and emergency numbers.**
+- **Seven languages**: English, Korean, Chinese, Japanese, Vietnamese, Thai and Burmese.
+
+### AI without an API key
+
+The AI is a small open model (`paraphrase-multilingual-MiniLM-L12-v2`) that runs inside the app's own serverless function, so
+messages are not sent to an AI company. It compares each message with about 1,760 example sentences and picks from prepared
+answers, so it does not make up medical text. Separate keyword rules catch emergencies. When it is unsure, it asks.
+
+Healix gives general guidance and does not replace a doctor. The translations and medical guidance have not been professionally reviewed yet.
+
+## What is in this repository
+
+| Folder | What it is | Status |
+|---|---|---|
+| `apps/app` | Phone web app | **Live** at the link above |
+| `apps/api` | Express API and the built-in AI | **Live**, used by the phone app |
+| `apps/web` | Original website with Google sign-in and OpenAI features | Runs locally with your own keys |
+| `apps/mobile` | Expo app for iOS and Android | Runs locally |
 
 ## Tech Stack
 
 | Area | Technologies |
 |---|---|
-| Web | React 19, Vite 7, Tailwind CSS v4, Radix UI (shadcn/ui), TanStack Query, wouter, Framer Motion |
-| Mobile | Expo SDK 54, React Native 0.81, expo-router |
+| Phone web app | React 19, Vite 7, Tailwind CSS v4, TanStack Query, wouter, Framer Motion, Leaflet |
+| Website | React 19, Vite 7, Tailwind CSS v4, Radix UI (shadcn/ui), TanStack Query, wouter, Framer Motion |
+| Native app | Expo SDK 54, React Native 0.81, expo-router |
 | API server | Node.js, Express 5, TypeScript, tsx, pino |
 | Database | PostgreSQL, Drizzle ORM, drizzle-kit |
-| AI | OpenAI API (GPT-5 mini, GPT-4o mini for image translation) |
+| AI | Live app: MiniLM sentence embeddings on ONNX Runtime (WebAssembly). Website and Expo app: OpenAI API |
+| Hosting | Vercel, Neon PostgreSQL |
 | Auth | Google OpenID Connect (`openid-client`), cookie / bearer-token sessions |
 | Validation | zod |
 | Tooling | pnpm workspaces (monorepo), TypeScript 5.8 |
 
 ## Getting Started
+
+These steps run the website, the Expo app and the full API. To look at the phone app only, run
+`pnpm install`, then `pnpm --filter @workspace/app dev`.
 
 ### Prerequisites
 
@@ -50,7 +68,7 @@ app and a shared API server.
 ### 1. Clone and install
 
 ```bash
-git clone https://github.com/<your-account>/healix.git
+git clone https://github.com/Nway02/healix.git
 cd healix
 pnpm install
 ```
@@ -164,7 +182,7 @@ healix/
 No license has been chosen for this project yet. Until a `LICENSE` file is added,
 all rights are reserved by the Healix team (ASVF 2026, Team 1).
 
-## Live phone app and built-in AI
+## How the live app is built
 
 `node vercel-build.mjs` builds `apps/app`, the API and Healix's own AI for Vercel. Pushing to `main` deploys it.
 
