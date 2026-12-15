@@ -23,8 +23,10 @@
 @layer base {
   * { border-color: var(--color-border); }
   html { -webkit-text-size-adjust: 100%; }
+  /* iPhone Safari paints the status bar and toolbar areas with the body color, so on phones it matches the white header and tab bar */
+  html, body { background: var(--color-card); }
+  @media (min-width: 481px) { html, body { background: hsl(216 30% 94%); } }
   body {
-    background: hsl(216 30% 94%);
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;

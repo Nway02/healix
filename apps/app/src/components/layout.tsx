@@ -22,7 +22,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   useEffect(() => { window.scrollTo(0, 0); }, [location]); // braces matter: newer Chrome returns a Promise here
   return (
     <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col bg-background shadow-2xl shadow-primary/10">
-      <header className="sticky top-0 z-30 border-b bg-card/95 pt-[env(safe-area-inset-top)] backdrop-blur-lg">
+      <header className="sticky top-0 z-30 border-b bg-card pt-[env(safe-area-inset-top)]">
         <div className="flex h-14 items-center justify-between px-5">
           <Link href="/" className="flex min-h-11 items-center gap-2.5">
             <img src="/icons/healix.svg" alt="" className="h-7 w-auto" />
