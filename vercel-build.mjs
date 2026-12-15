@@ -35,12 +35,8 @@ await cp(path.join(mobileDir, "dist"), staticDir, { recursive: true });
 // 2. Make it installable on phones ("Add to Home Screen" opens full screen like an app)
 const icons = path.join(staticDir, "icons");
 await mkdir(icons, { recursive: true });
-const srcIcon = path.join(mobileDir, "assets", "images", "icon.png");
-for (const size of [180, 192, 512]) {
-  execSync(`sips -z ${size} ${size} "${srcIcon}" --out "${path.join(icons, `icon-${size}.png`)}"`, {
-    stdio: "ignore",
-  });
-}
+// Icons are pre-made in apps/mobile/assets/pwa (180, 192 and 512 px) so the build works on Linux too
+await cp(path.join(mobileDir, "assets", "pwa"), icons, { recursive: true });
 await writeFile(
   path.join(staticDir, "manifest.webmanifest"),
   JSON.stringify(
