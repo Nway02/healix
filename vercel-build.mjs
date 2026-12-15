@@ -49,7 +49,7 @@ await writeFile(
       display: "standalone",
       orientation: "portrait",
       background_color: "#FFFFFF",
-      theme_color: "#1E3A8A",
+      theme_color: "#FFFFFF",
       icons: [
         { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
         { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" },
@@ -69,8 +69,8 @@ html = html.replace(
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Healix" />
-  <meta name="theme-color" content="#1E3A8A" />
-  <meta name="description" content="Healix: AI symptom guidance, medical translation, English-friendly clinics and insurance help for foreigners in Korea." />
+  <meta name="theme-color" content="#FFFFFF" />
+  <meta name="description" content="Find the right doctor in Korea, speak at the hospital, and estimate your bill." />
 </head>`,
 );
 html = html.replace(/<meta name="viewport"[^>]*>/, '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />');

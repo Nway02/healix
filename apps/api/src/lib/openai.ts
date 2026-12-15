@@ -11,6 +11,8 @@ if (!apiKey) {
   console.warn("OPENAI_API_KEY is not set: AI chat, translation and AI clinic match will return errors.");
 }
 
+export const aiEnabled = Boolean(apiKey);
+
 export const openai = new OpenAI({
   apiKey: apiKey || "missing-openai-api-key",
   ...(baseURL ? { baseURL } : {}),

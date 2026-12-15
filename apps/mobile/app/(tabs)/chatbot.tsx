@@ -1,429 +1,197 @@
-import React, { useState, useRef, useCallback } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  TextInput,
-  Pressable,
-  Platform,
-  ActivityIndicator,
-} from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { KeyboardAvoidingView } from "react-native-keyboard-controller";
-import { Feather, MaterialCommunityIcons, Ionicons } from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient";
-import * as Haptics from "expo-haptics";
-import { router } from "expo-router";
+import { Feather } from "@expo/vector-icons";
 import { useChatbotMessage } from "@workspace/api-client-react";
-import { Colors } from "@/constants/colors";
+import { router, useLocalSearchParams } from "expo-router";
+import React, { useEffect, useRef, useState } from "react";
+import { FlatList, Linking, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 
-type Message = {
-  id: string;
-  role: "user" | "assistant";
-  content: string;
-};
+import { Button, Chip, ChipRow, GUTTER, Header, Notice, Row, Segmented, Sheet, T } from "@/components/ui";
+import { Colors, Fonts } from "@/constants/colors";
+import { SYMPTOMS, type SymptomGuide } from "@/data/symptoms";
+import { useAiEnabled } from "@/lib/ai";
+import { speakKorean } from "@/lib/speech";
 
-type ConvMessage = { role: "user" | "assistant"; content: string };
+type Message = { id: string; role: "user" | "assistant"; content: string };
 
-const INITIAL_MESSAGE: Message = {
-  id: "0",
-  role: "assistant",
-  content:
-    "Hello! I'm Healix AI, your personal medical consultation assistant. Ask me about symptoms, medications, treatment options, or any healthcare questions about Korea. How can I help you today?",
-};
+export default function SymptomsScreen() {
+  const params = useLocalSearchParams<{ symptom?: string }>();
+  const aiEnabled = useAiEnabled();
+  const [mode, setMode] = useState<"guide" | "ask">("guide");
+  const [open, setOpen] = useState<SymptomGuide | null>(null);
 
-function UrgencyBadge({ level }: { level: string }) {
-  const map: Record<string, { label: string; bg: string; text: string }> = {
-    emergency: { label: "EMERGENCY", bg: Colors.danger, text: "#fff" },
-    high: { label: "HIGH", bg: Colors.warning, text: "#fff" },
-    medium: { label: "MEDIUM", bg: "#F59E0B", text: "#fff" },
-    low: { label: "LOW", bg: Colors.success, text: "#fff" },
+  useEffect(() => {
+    const match = SYMPTOMS.find((x) => x.id === params.symptom);
+    if (match) {
+      setMode("guide");
+      setOpen(match);
+    }
+  }, [params.symptom]);
+
+  const close = () => {
+    setOpen(null);
+    if (params.symptom) router.setParams({ symptom: undefined });
   };
-  const config = map[level.toLowerCase()] ?? { label: level.toUpperCase(), bg: Colors.border, text: Colors.text };
-  return (
-    <View style={[styles.urgencyBadge, { backgroundColor: config.bg }]}>
-      <Text style={[styles.urgencyText, { color: config.text }]}>{config.label}</Text>
-    </View>
-  );
-}
 
-function MessageBubble({ message }: { message: Message }) {
-  const isUser = message.role === "user";
   return (
-    <View style={[styles.bubbleRow, isUser ? styles.bubbleRowRight : styles.bubbleRowLeft]}>
-      {!isUser && (
-        <View style={styles.botAvatar}>
-          <MaterialCommunityIcons name="robot-outline" size={16} color={Colors.primary} />
-        </View>
+    <View style={{ flex: 1, backgroundColor: Colors.bg }}>
+      <Header title="Symptoms" subtitle="Choose the closest match to see which doctor to visit.">
+        {aiEnabled ? (
+          <Segmented
+            value={mode}
+            onChange={setMode}
+            options={[{ value: "guide", label: "Guide" }, { value: "ask", label: "Ask a question" }]}
+          />
+        ) : null}
+      </Header>
+
+      {mode === "ask" && aiEnabled ? (
+        <Chat />
+      ) : (
+        <ScrollView contentContainerStyle={{ paddingHorizontal: GUTTER, paddingBottom: 32 }}>
+          <Pressable accessibilityRole="link" onPress={() => Linking.openURL("tel:119")} style={s.emergency}>
+            <Feather name="phone" size={20} color={Colors.danger} />
+            <View style={{ flex: 1 }}>
+              <T v="item" color={Colors.danger}>Chest pain or trouble breathing?</T>
+              <T v="small" color={Colors.danger}>Call 119 now. The call and the ambulance are free.</T>
+            </View>
+          </Pressable>
+          {SYMPTOMS.map((x, i) => (
+            <Row key={x.id} title={x.label} detail={x.department} onPress={() => setOpen(x)} last={i === SYMPTOMS.length - 1} />
+          ))}
+        </ScrollView>
       )}
-      <View style={[styles.bubble, isUser ? styles.bubbleUser : styles.bubbleBot]}>
-        <Text style={[styles.bubbleText, isUser ? styles.bubbleTextUser : styles.bubbleTextBot]}>
-          {message.content}
-        </Text>
-      </View>
+
+      <Sheet visible={!!open} title={open?.label ?? ""} onClose={close}>
+        {open ? (
+          <>
+            <View style={s.dept}>
+              <View style={{ flex: 1 }}>
+                <T v="small" muted>Look for this sign</T>
+                <T style={s.korean}>{open.korean}</T>
+                <T muted>{open.romanized}</T>
+                <T v="item" style={{ marginTop: 8 }}>{open.department}</T>
+              </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Hear ${open.department} in Korean`}
+                onPress={() => speakKorean(open.korean)}
+                style={s.speak}
+              >
+                <Feather name="volume-2" size={20} color={Colors.primary} />
+              </Pressable>
+            </View>
+            <T>{open.advice}</T>
+            <Notice danger>Call 119 if {open.emergency}.</Notice>
+            <Button
+              label="Show clinics"
+              onPress={() => {
+                const department = open.search;
+                close();
+                router.push({ pathname: "/clinics", params: { department } });
+              }}
+            />
+            <T v="small" muted>This is general guidance, not a diagnosis.</T>
+          </>
+        ) : null}
+      </Sheet>
     </View>
   );
 }
 
-function TypingIndicator() {
-  return (
-    <View style={[styles.bubbleRow, styles.bubbleRowLeft]}>
-      <View style={styles.botAvatar}>
-        <MaterialCommunityIcons name="robot-outline" size={16} color={Colors.primary} />
-      </View>
-      <View style={[styles.bubble, styles.bubbleBot, styles.typingBubble]}>
-        <View style={styles.dotsRow}>
-          <View style={[styles.dot, styles.dot1]} />
-          <View style={[styles.dot, styles.dot2]} />
-          <View style={[styles.dot, styles.dot3]} />
-        </View>
-      </View>
-    </View>
-  );
-}
-
-export default function ChatbotScreen() {
-  const insets = useSafeAreaInsets();
-  const isWeb = Platform.OS === "web";
-  const topPadding = isWeb ? 67 : insets.top;
-  const bottomPadding = isWeb ? 34 : insets.bottom;
-
-  const [messages, setMessages] = useState<Message[]>([INITIAL_MESSAGE]);
+function Chat() {
+  const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
-  const [urgency, setUrgency] = useState<string | null>(null);
+  const [urgent, setUrgent] = useState(false);
   const [departments, setDepartments] = useState<string[]>([]);
-  const flatListRef = useRef<FlatList>(null);
+  const chat = useChatbotMessage();
+  const list = useRef<FlatList<Message>>(null);
 
-  const chatMutation = useChatbotMessage();
-
-  const handleSend = useCallback(() => {
-    const trimmed = input.trim();
-    if (!trimmed || chatMutation.isPending) return;
-
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+  const send = () => {
+    const text = input.trim();
+    if (!text || chat.isPending) return;
+    const history = messages.map(({ role, content }) => ({ role, content }));
     setInput("");
-
-    const userMsg: Message = {
-      id: Date.now().toString(),
-      role: "user",
-      content: trimmed,
-    };
-
-    const convHistory: ConvMessage[] = messages.map((m) => ({ role: m.role, content: m.content }));
-
-    setMessages((prev) => [userMsg, ...prev]);
-
-    chatMutation.mutate(
+    setMessages((m) => [...m, { id: `${Date.now()}u`, role: "user", content: text }]);
+    chat.mutate(
+      { data: { message: text, conversationHistory: history } },
       {
-        data: {
-          message: trimmed,
-          conversationHistory: convHistory,
-          language: "English",
+        onSuccess: (d) => {
+          setMessages((m) => [...m, { id: `${Date.now()}a`, role: "assistant", content: d.message }]);
+          setUrgent(/emergency|high/i.test(d.urgencyLevel ?? ""));
+          setDepartments(d.suggestedDepartments ?? []);
+        },
+        onError: () => {
+          setInput(text);
+          setMessages((m) => m.slice(0, -1));
         },
       },
-      {
-        onSuccess: (data) => {
-          const botMsg: Message = {
-            id: (Date.now() + 1).toString(),
-            role: "assistant",
-            content: data.message,
-          };
-          setMessages((prev) => [botMsg, ...prev]);
-          if (data.urgencyLevel) setUrgency(data.urgencyLevel);
-          if (data.suggestedDepartments?.length) setDepartments(data.suggestedDepartments);
-        },
-      }
     );
-  }, [input, chatMutation, messages]);
-
-  const renderItem = useCallback(
-    ({ item }: { item: Message }) => <MessageBubble message={item} />,
-    []
-  );
-
-  const keyExtractor = useCallback((item: Message) => item.id, []);
-
-  const headerComponent = chatMutation.isPending ? <TypingIndicator /> : null;
+  };
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: Colors.bg }}
-      behavior="padding"
-      keyboardVerticalOffset={0}
-    >
-      <View style={[styles.header, { paddingTop: topPadding + 10 }]}>
-        <View style={styles.headerInner}>
-          <View style={styles.headerLeft}>
-            <View style={styles.headerAvatar}>
-              <MaterialCommunityIcons name="robot-outline" size={22} color={Colors.primary} />
-            </View>
-            <View>
-              <Text style={styles.headerTitle}>Healix AI</Text>
-              <Text style={styles.headerSubtitle}>Medical Consultation</Text>
-            </View>
-          </View>
-          {urgency && <UrgencyBadge level={urgency} />}
-        </View>
-
-        {departments.length > 0 && (
-          <View style={styles.deptRow}>
-            <ScrollViewHorizontal>
-              {departments.map((d) => (
-                <Pressable
-                  key={d}
-                  style={styles.deptChip}
-                  onPress={() =>
-                    router.push({ pathname: "/(tabs)/clinics" as const, params: { department: d } })
-                  }
-                >
-                  <Feather name="map-pin" size={11} color={Colors.primary} />
-                  <Text style={styles.deptChipText}>{d}</Text>
-                </Pressable>
-              ))}
-            </ScrollViewHorizontal>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+      <FlatList
+        ref={list}
+        data={messages}
+        keyExtractor={(m) => m.id}
+        onContentSizeChange={() => list.current?.scrollToEnd({ animated: true })}
+        contentContainerStyle={{ paddingHorizontal: GUTTER, paddingBottom: 16, gap: 12 }}
+        ListHeaderComponent={
+          <Notice>Answers are written by AI and can be wrong. In an emergency, call 119. Leave out names and ID numbers.</Notice>
+        }
+        renderItem={({ item }) => (
+          <View style={item.role === "user" ? s.mine : s.theirs}>
+            <T color={item.role === "user" ? Colors.onPrimary : Colors.text}>{item.content}</T>
           </View>
         )}
-      </View>
-
-      <FlatList
-        ref={flatListRef}
-        data={messages}
-        renderItem={renderItem}
-        keyExtractor={keyExtractor}
-        inverted
-        contentContainerStyle={styles.listContent}
-        ListHeaderComponent={headerComponent}
-        keyboardDismissMode="interactive"
-        keyboardShouldPersistTaps="handled"
-        scrollEnabled={!!messages.length}
+        ListFooterComponent={
+          <View style={{ gap: 12 }}>
+            {chat.isPending ? <T muted>Writing a reply…</T> : null}
+            {chat.isError ? <Notice danger>No reply came back. Check your connection and send it again.</Notice> : null}
+            {urgent ? <Notice danger>This may need care today. If it is getting worse quickly, call 119.</Notice> : null}
+            {departments.length ? (
+              <ChipRow>
+                {departments.map((d) => (
+                  <Chip key={d} label={`${d} clinics`} selected={false} onPress={() => router.push({ pathname: "/clinics", params: { department: d } })} />
+                ))}
+              </ChipRow>
+            ) : null}
+          </View>
+        }
       />
-
-      <View style={[styles.inputBar, { paddingBottom: bottomPadding + 10 }]}>
+      <View style={s.composer}>
         <TextInput
-          style={styles.input}
+          accessibilityLabel="Your question"
           value={input}
           onChangeText={setInput}
-          placeholder="Ask about symptoms, medications, or medical advice..."
+          placeholder="Describe how you feel"
           placeholderTextColor={Colors.textMuted}
           multiline
           maxLength={500}
-          returnKeyType="default"
+          style={s.composerInput}
         />
-        <Pressable
-          style={({ pressed }) => [
-            styles.sendBtn,
-            (!input.trim() || chatMutation.isPending) && styles.sendBtnDisabled,
-            pressed && { opacity: 0.85 },
-          ]}
-          onPress={handleSend}
-          disabled={!input.trim() || chatMutation.isPending}
-        >
-          {chatMutation.isPending ? (
-            <ActivityIndicator size="small" color="#fff" />
-          ) : (
-            <Ionicons name="arrow-up" size={20} color="#fff" />
-          )}
-        </Pressable>
-      </View>
-
-      <View style={styles.disclaimer}>
-        <Ionicons name="information-circle-outline" size={12} color={Colors.textMuted} />
-        <Text style={styles.disclaimerText}> AI guidance only · Not a substitute for medical advice</Text>
+        <Button label="Send" onPress={send} disabled={!input.trim()} loading={chat.isPending} />
       </View>
     </KeyboardAvoidingView>
   );
 }
 
-function ScrollViewHorizontal({ children }: { children: React.ReactNode }) {
-  const { ScrollView } = require("react-native");
-  return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }}>
-      {children}
-    </ScrollView>
-  );
-}
-
-const styles = StyleSheet.create({
-  header: {
-    backgroundColor: Colors.surface,
-    paddingHorizontal: 20,
-    paddingBottom: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
+const s = StyleSheet.create({
+  emergency: {
+    flexDirection: "row", alignItems: "center", gap: 14, padding: 14, marginBottom: 8,
+    borderRadius: 8, backgroundColor: Colors.dangerLight,
   },
-  headerInner: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+  dept: { flexDirection: "row", alignItems: "flex-start", backgroundColor: Colors.primaryLight, borderRadius: 8, padding: 18 },
+  korean: { fontFamily: Fonts.semibold, fontSize: 34, lineHeight: 46, color: Colors.primary },
+  speak: { width: 44, height: 44, borderRadius: 22, backgroundColor: Colors.surface, alignItems: "center", justifyContent: "center" },
+  mine: { alignSelf: "flex-end", maxWidth: "85%", backgroundColor: Colors.primary, borderRadius: 12, padding: 12 },
+  theirs: { alignSelf: "flex-start", maxWidth: "92%", backgroundColor: Colors.surfaceAlt, borderRadius: 12, padding: 12 },
+  composer: {
+    flexDirection: "row", alignItems: "flex-end", gap: 8, paddingHorizontal: GUTTER, paddingVertical: 10,
+    borderTopWidth: 1, borderTopColor: Colors.border,
   },
-  headerLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
-  headerAvatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: Colors.primaryLight,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  headerTitle: {
-    color: Colors.text,
-    fontFamily: "Inter_700Bold",
-    fontSize: 16,
-  },
-  headerSubtitle: {
-    color: Colors.textMuted,
-    fontFamily: "Inter_400Regular",
-    fontSize: 12,
-  },
-  urgencyBadge: {
-    borderRadius: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-  },
-  urgencyText: {
-    fontFamily: "Inter_700Bold",
-    fontSize: 11,
-    letterSpacing: 0.5,
-  },
-  deptRow: {
-    marginTop: 10,
-    flexDirection: "row",
-  },
-  deptChip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    backgroundColor: "#fff",
-    borderRadius: 20,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    marginRight: 8,
-  },
-  deptChipText: {
-    fontFamily: "Inter_500Medium",
-    fontSize: 11,
-    color: Colors.primary,
-  },
-  listContent: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    gap: 12,
-  },
-  bubbleRow: {
-    flexDirection: "row",
-    alignItems: "flex-end",
-    gap: 8,
-  },
-  bubbleRowLeft: {
-    justifyContent: "flex-start",
-  },
-  bubbleRowRight: {
-    justifyContent: "flex-end",
-  },
-  botAvatar: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: Colors.primaryLight,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 2,
-  },
-  bubble: {
-    maxWidth: "78%",
-    borderRadius: 18,
-    padding: 12,
-  },
-  bubbleUser: {
-    backgroundColor: Colors.primary,
-    borderBottomRightRadius: 4,
-  },
-  bubbleBot: {
-    backgroundColor: Colors.surface,
-    borderBottomLeftRadius: 4,
-    shadowColor: Colors.cardShadow,
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 1,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  bubbleText: {
-    fontFamily: "Inter_400Regular",
-    fontSize: 14,
-    lineHeight: 21,
-  },
-  bubbleTextUser: {
-    color: "#fff",
-  },
-  bubbleTextBot: {
-    color: Colors.text,
-  },
-  typingBubble: {
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-  },
-  dotsRow: {
-    flexDirection: "row",
-    gap: 5,
-    alignItems: "center",
-  },
-  dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: Colors.textMuted,
-  },
-  dot1: {},
-  dot2: {},
-  dot3: {},
-  inputBar: {
-    flexDirection: "row",
-    alignItems: "flex-end",
-    paddingHorizontal: 16,
-    paddingTop: 10,
-    backgroundColor: Colors.surface,
-    borderTopWidth: 1,
-    borderTopColor: Colors.border,
-    gap: 10,
-  },
-  input: {
-    flex: 1,
-    backgroundColor: Colors.surfaceAlt,
-    borderRadius: 20,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    fontFamily: "Inter_400Regular",
-    fontSize: 14,
-    color: Colors.text,
-    maxHeight: 120,
-    minHeight: 44,
-  },
-  sendBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: Colors.primary,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  sendBtnDisabled: {
-    backgroundColor: Colors.textMuted,
-  },
-  disclaimer: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 6,
-    backgroundColor: Colors.surface,
-  },
-  disclaimerText: {
-    fontFamily: "Inter_400Regular",
-    fontSize: 10,
-    color: Colors.textMuted,
+  composerInput: {
+    flex: 1, minHeight: 48, maxHeight: 120, borderWidth: 1, borderColor: Colors.borderStrong, borderRadius: 8,
+    paddingHorizontal: 14, paddingVertical: 12, fontFamily: Fonts.regular, fontSize: 16, color: Colors.text,
   },
 });
