@@ -25,7 +25,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-30 border-b bg-card pt-[env(safe-area-inset-top)]">
         <div className="flex h-14 items-center justify-between px-5">
           <Link href="/" className="flex min-h-11 items-center gap-2.5">
-            <img src="/icons/healix.svg" alt="" className="h-7 w-auto" />
+            <img src="/icons/healix.svg" alt="" className="h-9 w-auto" />
             <span className="font-display text-xl font-bold tracking-tight">Healix</span>
           </Link>
           <div className="flex items-center gap-2">

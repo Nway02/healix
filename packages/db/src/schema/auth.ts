@@ -24,5 +24,13 @@ export const usersTable = pgTable("users", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });
 
+/** Email sign-in. Only a salted scrypt hash is stored, never the password. */
+export const userPasswordsTable = pgTable("user_passwords", {
+  userId: varchar("user_id").primaryKey().references(() => usersTable.id, { onDelete: "cascade" }),
+  hash: varchar("hash").notNull(),
+  failedAttempts: integer("failed_attempts").default(0).notNull(),
+  lockedUntil: timestamp("locked_until", { withTimezone: true }),
+});
+
 export type UpsertUser = typeof usersTable.$inferInsert;
 export type User = typeof usersTable.$inferSelect;

@@ -1,3 +1,5 @@
+<img src="brand/healix-logo.svg" alt="Healix logo" width="88">
+
 # Healix — Care Without Borders
 
 Healix helps foreigners in Korea get medical care. Describe what is wrong in your own language, and it tells you which
@@ -5,9 +7,9 @@ department to visit, what to say in Korean, where to go and about how much it wi
 
 **Live app: https://healix-six-tawny.vercel.app** (made for phones; you can add it to your home screen)
 
-| Home | AI symptom chat | Clinic map | Insurance costs |
-|---|---|---|---|
-| ![Home](docs/screenshots/home.jpg) | ![AI chat](docs/screenshots/ai-chat.jpg) | ![Clinics](docs/screenshots/clinics.jpg) | ![Insurance](docs/screenshots/insurance.jpg) |
+| Sign in | Home | AI symptom chat | Clinic map | Insurance costs |
+|---|---|---|---|---|
+| ![Sign in](docs/screenshots/login.jpg) | ![Home](docs/screenshots/home.jpg) | ![AI chat](docs/screenshots/ai-chat.jpg) | ![Clinics](docs/screenshots/clinics.jpg) | ![Insurance](docs/screenshots/insurance.jpg) |
 
 A team project by Team 1 for **ASVF 2026**.
 
@@ -19,6 +21,7 @@ A team project by Team 1 for **ASVF 2026**.
 - **Insurance guide and calculator**: explains national health insurance (NHIS) and estimates what you pay.
 - **Health card**: allergies, medicines and emergency contact, shown to a doctor in Korean. It is stored only on the phone.
 - **Visits, community posts and emergency numbers.**
+- **Accounts, if you want one**: sign in with an email and password, or continue as a guest. Guests can use everything. An account fills in your name when you post in the community, and you can delete it in the app. Health details are never added to it.
 - **Seven languages**: English, Korean, Chinese, Japanese, Vietnamese, Thai and Burmese.
 
 ### AI without an API key
@@ -49,7 +52,7 @@ Healix gives general guidance and does not replace a doctor. The translations an
 | Database | PostgreSQL, Drizzle ORM, drizzle-kit |
 | AI | Live app: MiniLM sentence embeddings on ONNX Runtime (WebAssembly). Website and Expo app: OpenAI API |
 | Hosting | Vercel, Neon PostgreSQL |
-| Auth | Google OpenID Connect (`openid-client`), cookie / bearer-token sessions |
+| Auth | Live app: email and password (salted scrypt hash, lock after 8 wrong tries). Website: Google OpenID Connect (`openid-client`), cookie / bearer-token sessions |
 | Validation | zod |
 | Tooling | pnpm workspaces (monorepo), TypeScript 5.8 |
 

@@ -5,6 +5,7 @@ import { useCreateComment, useCreateCommunityPost, useGetCommunityPost, useGetCo
 import { Clock, MessageCircle, Plus, Users } from "lucide-react";
 import { Badge, Button, Card, Chip, Field, Input, PageTitle, Select, Sheet, Textarea } from "@/components/ui";
 import { ago } from "@/lib/utils";
+import { useAuth } from "@/lib/auth";
 
 const CATEGORIES = [{ value: "", label: "All" }, { value: "hospital_reviews", label: "Hospital reviews" }, { value: "symptoms", label: "Symptoms" }, { value: "post_care", label: "Care and tips" }];
 const LABEL = Object.fromEntries(CATEGORIES.map((c) => [c.value, c.label]));
@@ -15,14 +16,17 @@ export default function Community() {
   const [category, setCategory] = useState("");
   const [writing, setWriting] = useState(false);
   const [openId, setOpenId] = useState<number | null>(null);
-  const [f, setF] = useState({ name: "", category: "hospital_reviews", title: "", content: "" });
+  const { user } = useAuth();
+  const [typedName, setName] = useState<string | null>(null);
+  const name = typedName ?? user?.firstName ?? ""; // signed-in people start with their account name
+  const [f, setF] = useState({ category: "hospital_reviews", title: "", content: "" });
   const posts = useGetCommunityPosts({ category: category || undefined });
   const create = useCreateCommunityPost();
   const qc = useQueryClient();
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((p) => ({ ...p, [k]: e.target.value }));
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    create.mutate({ data: { title: f.title.trim(), content: f.content.trim(), category: f.category, authorName: f.name.trim() || "Anonymous" } }, {
+    create.mutate({ data: { title: f.title.trim(), content: f.content.trim(), category: f.category, authorName: name.trim() || "Anonymous" } }, {
       onSuccess: () => { setWriting(false); setF((p) => ({ ...p, title: "", content: "" })); void qc.invalidateQueries({ queryKey: ["/api/community/posts"] }); },
     });
   };
@@ -47,7 +51,7 @@ export default function Community() {
       <Sheet open={writing} onClose={() => setWriting(false)} title={t("Create a post")}>
         <form onSubmit={submit} className="space-y-4">
           <p className="rounded-xl bg-amber-100 p-3.5 text-sm leading-relaxed text-amber-950">{t("Anyone can read this. Leave out your full name, phone number and private health details.")}</p>
-          <Field label={t("Display name")}><Input required maxLength={40} value={f.name} onChange={set("name")} /></Field>
+          <Field label={t("Display name")}><Input required maxLength={40} value={name} onChange={(e) => setName(e.target.value)} /></Field>
           <Field label={t("Category")}><Select value={f.category} onChange={set("category")}>{CATEGORIES.slice(1).map((c) => <option key={c.value} value={c.value}>{t(c.label)}</option>)}</Select></Field>
           <Field label={t("Title")}><Input required maxLength={120} value={f.title} onChange={set("title")} /></Field>
           <Field label={t("Details")}><Textarea required maxLength={3000} value={f.content} onChange={set("content")} className="min-h-40" /></Field>
@@ -55,7 +59,7 @@ export default function Community() {
           <Button type="submit" className="w-full" disabled={create.isPending}>{create.isPending ? t("Publishing…") : t("Publish post")}</Button>
         </form>
       </Sheet>
-      <Sheet open={openId !== null} onClose={() => setOpenId(null)} title={t("Post")}>{openId !== null && <Post id={openId} name={f.name} setName={(name) => setF((p) => ({ ...p, name }))} />}</Sheet>
+      <Sheet open={openId !== null} onClose={() => setOpenId(null)} title={t("Post")}>{openId !== null && <Post id={openId} name={name} setName={setName} />}</Sheet>
     </div>
   );
 }

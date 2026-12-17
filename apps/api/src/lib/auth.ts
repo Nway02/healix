@@ -87,3 +87,13 @@ export function getSessionId(req: Request): string | undefined {
   }
   return req.cookies?.[SESSION_COOKIE];
 }
+
+export function setSessionCookie(res: Response, sid: string) {
+  res.cookie(SESSION_COOKIE, sid, {
+    httpOnly: true,
+    secure: true,
+    sameSite: "lax",
+    path: "/",
+    maxAge: SESSION_TTL,
+  });
+}

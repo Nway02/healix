@@ -24,6 +24,11 @@ export const GetCurrentAuthUserResponse = z.object({
 });
 export type GetCurrentAuthUserResponse = z.infer<typeof GetCurrentAuthUserResponse>;
 
+// Email sign-in
+const Email = z.string().trim().toLowerCase().email().max(254);
+export const SignUpBody = z.object({ name: z.string().trim().min(1).max(40), email: Email, password: z.string().min(8).max(200) });
+export const SignInBody = z.object({ email: Email, password: z.string().min(1).max(200) });
+
 export const ExchangeMobileAuthorizationCodeBody = z.object({
   code: z.string().min(1),
   code_verifier: z.string().min(1),

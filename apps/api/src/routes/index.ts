@@ -10,6 +10,7 @@ import healthRecordRouter from "./healthRecord";
 import interpreterRouter from "./interpreter";
 import clinicAppointmentsRouter from "./clinicAppointments";
 import authRouter from "./auth";
+import passwordAuthRouter from "./passwordAuth";
 
 const router: IRouter = Router();
 
@@ -24,5 +25,6 @@ router.use(healthRecordRouter);
 router.use(interpreterRouter);
 router.use(clinicAppointmentsRouter);
 router.use(authRouter);
+router.use(passwordAuthRouter);
 
 export default router;

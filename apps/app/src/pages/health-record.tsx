@@ -1,10 +1,11 @@
 import { t } from "@/lib/i18n";
 import { useState } from "react";
 import { Link } from "wouter";
-import { Activity, AlertCircle, Calendar, CalendarDays, ChevronRight, Droplet, Edit3, Globe, HeartPulse, Languages, Pill, X } from "lucide-react";
+import { Activity, AlertCircle, Calendar, CalendarDays, ChevronRight, CircleUserRound, Droplet, Edit3, Globe, HeartPulse, Languages, Pill, X } from "lucide-react";
 import { Button, Card, Field, Input, Select, Sheet, Textarea } from "@/components/ui";
 import { EMPTY_PROFILE, useProfile, useVisits, type Profile } from "@/lib/store";
 import { day, today } from "@/lib/utils";
+import { useAuth } from "@/lib/auth";
 
 const SEVERITY: Record<string, string> = { mild: "Mild", moderate: "Moderate", severe: "Severe" };
 type Editing = "profile" | "vitals" | "allergy" | null;
@@ -12,6 +13,9 @@ type Editing = "profile" | "vitals" | "allergy" | null;
 export default function HealthRecord() {
   const [p, save] = useProfile();
   const [visits] = useVisits();
+  const { user, signOut, deleteAccount } = useAuth();
+  const [accountError, setAccountError] = useState(false);
+  const account = (action: () => Promise<void>) => { setAccountError(false); action().catch(() => setAccountError(true)); };
   const [editing, setEditing] = useState<Editing>(null);
   const [draft, setDraft] = useState<Profile>(p);
   const [allergen, setAllergen] = useState("");
@@ -95,6 +99,23 @@ export default function HealthRecord() {
       </Link>
       <p className="text-sm leading-relaxed text-muted-foreground">{t("Saved only on this device and never sent to Healix. Anyone using this device can see it, and clearing browser data erases it.")}</p>
       {p.fullName && <button type="button" onClick={() => confirm(t("Erase your health card from this device? This can't be undone.")) && save(EMPTY_PROFILE)} className="min-h-11 text-sm font-semibold text-destructive">{t("Erase my health card")}</button>}
+      {user ? (
+        <Card className="p-5">
+          <div className="flex items-center gap-3">
+            <CircleUserRound className="size-10 shrink-0 text-primary" strokeWidth={1.6} />
+            <div className="min-w-0"><h2 className="break-words text-lg font-bold leading-tight">{user.firstName || t("My account")}</h2><p className="truncate text-sm text-muted-foreground">{user.email}</p></div>
+          </div>
+          <Button variant="outline" className="mt-4 w-full" onClick={() => account(signOut)}>{t("Sign out")}</Button>
+          <button type="button" onClick={() => confirm(t("Delete your account? This can't be undone. Posts you already shared stay in the community.")) && account(deleteAccount)} className="mt-1 min-h-11 w-full text-sm font-semibold text-destructive">{t("Delete account")}</button>
+          {accountError && <p role="alert" className="text-sm text-destructive">{t("Couldn't connect. Check your internet and try again.")}</p>}
+        </Card>
+      ) : (
+        <Link href="/login" className="flex items-center gap-3 rounded-2xl border bg-card p-4 shadow-lg shadow-primary/5">
+          <span className="flex size-11 items-center justify-center rounded-xl bg-primary/8 text-primary"><CircleUserRound className="size-5" /></span>
+          <span className="flex-1"><span className="block font-semibold">{t("Sign in")}</span><span className="block text-sm text-muted-foreground">{t("Use your name when you post in the community")}</span></span>
+          <ChevronRight className="size-5 text-muted-foreground" />
+        </Link>
+      )}
 
       <Sheet open={editing === "profile"} onClose={() => setEditing(null)} title={t("My details")}>
         <form onSubmit={(e) => { e.preventDefault(); commit(draft); }} className="space-y-4">
