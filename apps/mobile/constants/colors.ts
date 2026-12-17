@@ -24,9 +24,9 @@ export const Colors = {
 } as const;
 
 export const Fonts = {
-  regular: "IBMPlexSans_400Regular",
-  medium: "IBMPlexSans_500Medium",
-  semibold: "IBMPlexSans_600SemiBold",
+  regular: "Inter_400Regular",
+  medium: "Inter_500Medium",
+  semibold: "Inter_600SemiBold",
 } as const;
 
 export default Colors;

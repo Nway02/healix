@@ -1,12 +1,11 @@
 @import "tailwindcss";
-@import "@fontsource-variable/dm-sans";
-@import "@fontsource-variable/outfit";
+@import "@fontsource-variable/inter";
 @import "leaflet/dist/leaflet.css";
 
 /* Same design tokens as the Healix website (apps/web/src/index.css) */
 @theme inline {
-  --font-sans: "DM Sans Variable", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-  --font-display: "Outfit Variable", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --font-sans: "Inter Variable", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --font-display: "Inter Variable", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
   --color-background: hsl(216 20% 98%);
   --color-foreground: hsl(222 47% 11%);
   --color-card: hsl(0 0% 100%);
@@ -33,16 +32,15 @@
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior-y: none;
   }
-  h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.015em; text-wrap: balance; }
+  h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.022em; text-wrap: balance; }
   button, a, select, summary { cursor: pointer; touch-action: manipulation; }
   :focus-visible { outline: 3px solid hsl(216 100% 35% / 0.35); outline-offset: 2px; }
   [lang="ko"] { word-break: keep-all; }
 }
 
-/* One font per script, so a word never mixes two fonts. Outfit and DM Sans lack some Vietnamese letters. */
-html:lang(ja) :is(body, h1, h2, h3, .font-display) { font-family: "DM Sans Variable", "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", sans-serif; }
-html:lang(zh) :is(body, h1, h2, h3, .font-display) { font-family: "DM Sans Variable", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", sans-serif; }
-html:lang(vi) :is(body, h1, h2, h3, .font-display) { font-family: system-ui, "Roboto", "Noto Sans", sans-serif; }
+/* One font per script, so a word never mixes two fonts. Inter covers Latin and Vietnamese. */
+html:lang(ja) :is(body, h1, h2, h3, .font-display) { font-family: "Inter Variable", "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", sans-serif; }
+html:lang(zh) :is(body, h1, h2, h3, .font-display) { font-family: "Inter Variable", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", sans-serif; }
 
 /* Thai and Burmese stack marks above and below letters, so lines need more room */
 html:is(:lang(my), :lang(th)) {

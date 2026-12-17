@@ -22,7 +22,7 @@ export default function LanguageMenu() {
     <div ref={box} className="relative">
       <button type="button" aria-label={`${t("Language")}: ${LANGUAGES[lang].name}`} aria-expanded={open} onClick={() => setOpen(!open)}
         className="flex min-h-10 items-center gap-1.5 rounded-full bg-primary/8 px-3 text-sm font-semibold text-primary">
-        <Globe className="size-[18px]" /><span>{LANGUAGES[lang].short}</span><ChevronDown className={cn("size-3.5 transition-transform", open && "rotate-180")} />
+        <Globe className="size-[18px]" /><span>{LANGUAGES[lang].short}</span><ChevronDown className={cn("size-3.5 transition-transform max-[359px]:hidden", open && "rotate-180")} />
       </button>
       {open && (
         <div className="absolute -right-20 top-full mt-2 w-56 overflow-hidden rounded-2xl border bg-card p-1.5 shadow-xl">

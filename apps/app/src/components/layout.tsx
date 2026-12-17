@@ -23,14 +23,14 @@ export default function Layout({ children }: { children: ReactNode }) {
   return (
     <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col bg-background shadow-2xl shadow-primary/10">
       <header className="sticky top-0 z-30 border-b bg-card pt-[env(safe-area-inset-top)]">
-        <div className="flex h-14 items-center justify-between px-5">
-          <Link href="/" className="flex min-h-11 items-center gap-2.5">
-            <img src="/icons/healix.svg" alt="" className="h-9 w-auto" />
+        <div className="flex h-14 items-center justify-between px-5 max-[359px]:px-3">
+          <Link href="/" className="flex min-h-11 items-center gap-2.5 max-[359px]:gap-1.5">
+            <img src="/icons/healix.svg" alt="" className="h-7 w-auto" />
             <span className="font-display text-xl font-bold tracking-tight">Healix</span>
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 max-[359px]:gap-1.5">
           <LanguageMenu />
-          <button type="button" onClick={() => setHelp(true)} className="flex min-h-10 items-center gap-1.5 rounded-full bg-destructive/10 px-4 text-sm font-bold text-destructive">
+          <button type="button" onClick={() => setHelp(true)} className="flex min-h-10 items-center gap-1.5 rounded-full bg-destructive/10 px-4 max-[359px]:px-3 text-sm font-bold text-destructive">
             <Phone className="size-4" /> SOS
           </button>
           </div>

@@ -50,7 +50,7 @@ export default function Login() {
       </div>
       <main className="flex flex-1 flex-col justify-center py-4">
         <div className="mb-7 text-center">
-          <img src="/icons/healix.svg" alt="" className="mx-auto h-24 w-auto" />
+          <img src="/icons/healix.svg" alt="" className="mx-auto h-20 w-auto" />
           <h1 className="mt-4 text-[32px] font-bold leading-tight">Healix</h1>
           <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">{t("Korean healthcare in your language.")}</p>
         </div>

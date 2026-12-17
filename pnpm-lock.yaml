@@ -72,12 +72,9 @@ importers:
 
   apps/app:
     dependencies:
-      '@fontsource-variable/dm-sans':
+      '@fontsource-variable/inter':
         specifier: ^5.2.6
-        version: 5.3.1
-      '@fontsource-variable/outfit':
-        specifier: ^5.2.6
-        version: 5.3.1
+        version: 5.3.2
       '@tanstack/react-query':
         specifier: ^5.85.5
         version: 5.108.3(@types/react@19.1.17)(react@19.1.0)
@@ -136,9 +133,6 @@ importers:
 
   apps/mobile:
     dependencies:
-      '@expo-google-fonts/ibm-plex-sans':
-        specifier: ^0.4.1
-        version: 0.4.1
       '@expo-google-fonts/inter':
         specifier: ^0.4.2
         version: 0.4.2
@@ -1430,9 +1424,6 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@expo-google-fonts/ibm-plex-sans@0.4.1':
-    resolution: {integrity: sha512-allsuhZbvKoKDTB/U8creFVYYzhI97Nw9MgyyNjFzqISNc/sURpA7ZY37Rr+IRI567OV9BWQ/ioUCjAQrVGRbw==}
-
   '@expo-google-fonts/inter@0.4.2':
     resolution: {integrity: sha512-syfiImMaDmq7cFi0of+waE2M4uSCyd16zgyWxdPOY7fN2VBmSLKEzkfbZgeOjJq61kSqPBNNtXjggiQiSD6gMQ==}
 
@@ -1581,11 +1572,8 @@ packages:
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
-  '@fontsource-variable/dm-sans@5.3.1':
-    resolution: {integrity: sha512-0BcrkzE8zG/6tShi1iXIZ2HXRflTtgtKICxRGOOls/+oxrOhDRbDGdmHvRIe4DY6XcDVP6fukIQJGBSmNEygeg==}
-
-  '@fontsource-variable/outfit@5.3.1':
-    resolution: {integrity: sha512-o4c2iq5H9aqz5Rwq+JIG+HWDWms24n1FBPsAFp8r5a02iez7e6OYfv5bjpopzeDEhm+UC2k4azdkyMyFlLNfxg==}
+  '@fontsource-variable/inter@5.3.2':
+    resolution: {integrity: sha512-uCZvVMkXSHx/ZIfx4ahVFFH1iyI+Lm2utPI5X12NXXfoAjWBm50tC6N9clm5vBrAl0Fm0sa5Vrnr1qYGcEs67A==}
 
   '@huggingface/tokenizers@0.2.0':
     resolution: {integrity: sha512-LidMHe1FpcSYH4vcSjXooda34pC0M8m1gmDOv7SQi6Iv+ib1zX7J3sHBCC9/3FPCkn2k1b55FneVqMRxrr99pg==}
@@ -6543,8 +6531,6 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@expo-google-fonts/ibm-plex-sans@0.4.1': {}
-
   '@expo-google-fonts/inter@0.4.2': {}
 
   '@expo/cli@54.0.28(expo-router@6.0.24)(expo@54.0.38)(react-native@0.81.4(@babel/core@7.29.13)(@types/react@19.1.17)(react@19.1.0))(typescript@5.8.3)':
@@ -6885,9 +6871,7 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@fontsource-variable/dm-sans@5.3.1': {}
-
-  '@fontsource-variable/outfit@5.3.1': {}
+  '@fontsource-variable/inter@5.3.2': {}
 
   '@huggingface/tokenizers@0.2.0': {}
 

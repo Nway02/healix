@@ -66,7 +66,7 @@ export default function HealthRecord() {
       </section>
 
       <Card className="p-5">
-        <div className="mb-3 flex items-center justify-between"><h2 className="flex items-center gap-2 text-lg font-bold"><AlertCircle className="size-5 text-rose-600" />{t("Allergies")}</h2><Button variant="soft" className="min-h-11 bg-rose-500/10 px-4 text-sm text-rose-700" onClick={() => { setAllergen(""); open("allergy"); }}>{t("Add")}</Button></div>
+        <div className="mb-3 flex items-center justify-between"><h2 className="flex items-center gap-2 text-lg font-bold"><AlertCircle className="size-5 text-rose-600" />{t("Allergies")}</h2><Button variant="soft" className="min-h-11 shrink-0 bg-rose-500/10 px-4 text-sm text-rose-700" onClick={() => { setAllergen(""); open("allergy"); }}>{t("Add")}</Button></div>
         {p.allergies.length ? (
           <ul className="space-y-2">{p.allergies.map((a) => (
             <li key={a.id} className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 py-1 pl-4 pr-1"><span className="flex-1 font-semibold text-rose-950">{a.allergen}</span><span className="text-sm text-rose-800">{t(SEVERITY[a.severity] ?? a.severity)}</span>
@@ -76,7 +76,7 @@ export default function HealthRecord() {
       </Card>
 
       <Card className="p-5">
-        <div className="mb-3 flex items-center justify-between"><h2 className="flex items-center gap-2 text-lg font-bold"><Pill className="size-5 text-primary" />{t("Medicine and conditions")}</h2><Button variant="soft" className="min-h-11 px-4 text-sm" onClick={() => open("profile")}>{t("Edit")}</Button></div>
+        <div className="mb-3 flex items-center justify-between"><h2 className="flex items-center gap-2 text-lg font-bold"><Pill className="size-5 text-primary" />{t("Medicine and conditions")}</h2><Button variant="soft" className="min-h-11 shrink-0 px-4 text-sm" onClick={() => open("profile")}>{t("Edit")}</Button></div>
         <dl className="space-y-3 text-[15px]">
           <div><dt className="text-sm text-muted-foreground">{t("Medicine I take")}</dt><dd className="whitespace-pre-wrap font-medium">{p.medicines || t("None added")}</dd></div>
           <div><dt className="text-sm text-muted-foreground">{t("Medical conditions")}</dt><dd className="whitespace-pre-wrap font-medium">{p.conditions || t("None added")}</dd></div>
@@ -84,7 +84,7 @@ export default function HealthRecord() {
       </Card>
 
       <Card className="p-5">
-        <div className="mb-3 flex items-center justify-between"><h2 className="flex items-center gap-2 text-lg font-bold"><Activity className="size-5 text-primary" />{t("Vitals")}</h2><Button variant="soft" className="min-h-11 px-4 text-sm" onClick={() => open("vitals")}>{t("Edit")}</Button></div>
+        <div className="mb-3 flex items-center justify-between"><h2 className="flex items-center gap-2 text-lg font-bold"><Activity className="size-5 text-primary" />{t("Vitals")}</h2><Button variant="soft" className="min-h-11 shrink-0 px-4 text-sm" onClick={() => open("vitals")}>{t("Edit")}</Button></div>
         <dl className="grid grid-cols-2 gap-2">
           {[["Blood pressure", p.vitals.bloodPressure, ""], ["Heart rate", p.vitals.heartRate, " bpm"], ["Temperature", p.vitals.temperature, "°C"], ["Oxygen", p.vitals.oxygen, "%"]].map(([k, v, u]) => (
             <div key={k} className="rounded-xl bg-muted p-3.5"><dt className="text-sm text-muted-foreground">{t(k)}</dt><dd className="font-display text-lg font-bold">{v ? v + u : "--"}</dd></div>

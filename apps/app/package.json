@@ -8,8 +8,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@fontsource-variable/dm-sans": "^5.2.6",
-    "@fontsource-variable/outfit": "^5.2.6",
+    "@fontsource-variable/inter": "^5.2.6",
     "@tanstack/react-query": "^5.85.5",
     "@workspace/api-client-react": "workspace:*",
     "clsx": "^2.1.1",
